@@ -4,19 +4,32 @@ const methodNotAllowed = require("../errors/methodNotAllowed");
 
 async function reviewExists(request, response, next) {
   // TODO: Write your code here
+  const { reviewId } = request.params;
+  const review = await service.read(reviewId);
 
-  next({ });
+  if (review) {
+    response.locals.review = review;
+    return next();
+  }
+
+  next({
+    status: 404,
+    message: `Review cannot be found: ${reviewId}`,
+  });
 }
 
 async function destroy(request, response) {
   // TODO: Write your code here
-
+  const { review_id } = response.locals.review;
+  await service.destroy(review_id);
+  response.sendStatus(204); // No Content
 }
 
 async function list(request, response) {
   // TODO: Write your code here
-
-  response.json({  });
+  const { movieId } = request.params;
+  const data = await service.list(movieId);
+  response.json({ data });
 }
 
 function hasMovieIdInPath(request, response, next) {
@@ -35,7 +48,13 @@ function noMovieIdInPath(request, response, next) {
 
 async function update(request, response) {
   // TODO: Write your code here
+  const updatedReview = {
+    ...response.locals.review,
+    ...request.body.data,
+  };
 
+  const data = await service.update(updatedReview);
+  response.json({ data });
 }
 
 module.exports = {

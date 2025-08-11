@@ -19,10 +19,21 @@ async function list(is_showing) {
 
 async function read(movie_id) {
   // TODO: Add your code here
-  
+  return db("movies")
+    .select("*")
+    .where({ movie_id })
+    .first();
+}
+
+async function listTheaters(movie_id) {
+  return db("theaters as t")
+    .join("movies_theaters as mt", "t.theater_id", "mt.theater_id")
+    .select("t.*")
+    .where({ "mt.movie_id": movie_id });
 }
 
 module.exports = {
   list,
   read,
+  listTheaters,
 };
